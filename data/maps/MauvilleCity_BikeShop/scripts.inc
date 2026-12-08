@@ -19,13 +19,24 @@ MauvilleCity_BikeShop_EventScript_SkipGreeting::
 	end
 
 MauvilleCity_BikeShop_EventScript_ChooseBike::
-	message MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne
-	waitmessage
-	multichoice 21, 8, MULTI_BIKE, TRUE
-	switch VAR_RESULT
-	case 0, MauvilleCity_BikeShop_EventScript_GetMachBike
-	case 1, MauvilleCity_BikeShop_EventScript_GetAcroBike
-	end
+    @no choosing bikes, just give both
+    checkitem ITEM_ACRO_BIKE
+    call_if_eq VAR_RESULT FALSE MauvilleCity_BikeShop_EventScript_GiveAcroBike
+
+    checkitem ITEM_MACH_BIKE
+    call_if_eq VAR_RESULT FALSE MauvilleCity_BikeShop_EventScript_GiveMachBike
+
+    msgbox MauvilleCity_BikeShop_Text_GoOnBike MSGBOX_AUTOCLOSE
+    end
+
+MauvilleCity_BikeShop_EventScript_GiveAcroBike::
+    giveitem ITEM_ACRO_BIKE
+    return
+
+
+MauvilleCity_BikeShop_EventScript_GiveMachBike::
+    giveitem ITEM_MACH_BIKE
+    return
 
 MauvilleCity_BikeShop_EventScript_NotFar::
 	setflag FLAG_DECLINED_BIKE
@@ -34,6 +45,7 @@ MauvilleCity_BikeShop_EventScript_NotFar::
 	end
 
 MauvilleCity_BikeShop_EventScript_YesFar::
+    msgbox MauvilleCity_BikeShop_Text_GiveBikes, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_BIKE
 	goto MauvilleCity_BikeShop_EventScript_ChooseBike
 	end
@@ -57,10 +69,30 @@ MauvilleCity_BikeShop_EventScript_ComeBackToSwitchBikes::
 	end
 
 MauvilleCity_BikeShop_EventScript_AskSwitchBikes::
-	msgbox MauvilleCity_BikeShop_Text_WantToSwitchBikes, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, MauvilleCity_BikeShop_EventScript_SwitchBikes
-	goto_if_eq VAR_RESULT, NO, MauvilleCity_BikeShop_EventScript_KeepBike
-	end
+    setvar VAR_0x8004, 0
+    checkitem ITEM_ACRO_BIKE
+    call_if_eq VAR_RESULT TRUE MauvilleCity_BikeShop_EventScript_CountBike
+
+    checkitem ITEM_MACH_BIKE
+    call_if_eq VAR_RESULT TRUE MauvilleCity_BikeShop_EventScript_CountBike
+
+    @this value is 2 if the player has both of the bikes
+    compare VAR_0x8004, 2
+    goto_if_ne MauvilleCity_BikeShop_EventScript_GiveRemainingBike
+
+    @default text for RYDER whern palyer talks against
+    msgbox MauvilleCity_BikeShop_Text_GoOnBike, MSGBOX_AUTOCLOSE
+    end
+
+MauvilleCity_BikeShop_EventScript_CountBike::
+    addvar VAR_0x8004, 1
+    return
+
+MauvilleCity_BikeShop_EventScript_GiveRemainingBike::
+    msgbox MauvilleCity_BikeShop_Text_GiveRemainingBike MSGBOX_DEFAULT
+    goto MauvilleCity_BikeShop_EventScript_ChooseBike
+    release
+    end
 
 @ If the player does not have a bike on them Rydel assumes its stored in the PC
 MauvilleCity_BikeShop_EventScript_SwitchBikes::
@@ -173,6 +205,19 @@ MauvilleCity_BikeShop_EventScript_Jumps::
 MauvilleCity_BikeShop_EventScript_ExitAcroHandbook::
 	release
 	end
+
+MauvilleCity_BikeShop_Text_GiveBikes:
+    .string "You have walked far enough for me.\n"
+    .string "Here have both bikes. \p"
+    .string "I won't tease you like I do the other \n"
+    .string "trainers.$"
+
+MauvilleCity_BikeShop_Text_GiveRemainingBike:
+    .string "You ran off before I could give this to\n"
+    .string "you! Here have the other bike as well.$"
+
+MauvilleCity_BikeShop_Text_GoOnBike:
+    .string "Go on then, feel the wind in your hair!$"
 
 MauvilleCity_BikeShop_Text_RydelGreeting:
 	.string "Well, well, what have we here?\n"
